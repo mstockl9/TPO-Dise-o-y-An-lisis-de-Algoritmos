@@ -49,6 +49,16 @@ Con un presupuesto limitado, elige el conjunto de iniciativas de mayor impacto t
 
 ---
 
+## Extensión TPO
+
+### Organización de una gira universitaria de actividades académicas
+
+Dado un conjunto de actividades en distintas localidades, con un respectivo puntaje de interés institucional, conectados por recorridos entre sí, se busca el camino y el orden de actividades que maximice la cantidad de puntaje institucional obtenido, 
+y un número determinado de integrantes con distintos perfiles, teniendo en cuenta que ni la duración y costo de las actividades, ni el tiempo y costo de los recorridos entre ellas pueden superar el presupuesto y duración máxima del recorrido definido por la universidad.
+
+Se usa la estrategia de Branch and Bound para ir trabajando los caminos y ordenes de actividades más prometedoras, podando aquellos que no cumplan con las condiciones impuestas de presupuesto, tiempo máximo, número de integrantes,
+franja horaria, perfiles, etc.
+
 ## Estructura del proyecto
 
 ```text
@@ -99,7 +109,7 @@ Después abrir `http://localhost:7070` en el navegador. La aplicación arranca c
 
 ## Tests
 
-Los tests JUnit cubren los services de las tres funcionalidades:
+Los tests JUnit cubren los services de las siete funcionalidades:
 
 - `MuroServiceTest` — orden por fecha y por relevancia, desempates
 - `DifusionServiceTest` — cadena mínima, destino inalcanzable, traza de decisiones
@@ -107,5 +117,5 @@ Los tests JUnit cubren los services de las tres funcionalidades:
 - `ConsultasDifusionServiceTest` — consultas entre pares con Floyd, pares sin cadena, recálculo al cambiar la red
 - `CadenasAlternativasServiceTest` — todas las cadenas dentro del tiempo, límite de intermediarios, excluidos
 - `AsignacionServiceTest` — óptimo que mejora la solución greedy inicial, cupo insuficiente, costos faltantes
-
+- `PlanificacionServiceTest` — cambia la solución óptima si disminuye el presupuesto, el tiempo máximo, giras sin perfiles
 ---
