@@ -11,7 +11,9 @@ public class MapaTraslados {
         this.actividades = new HashMap<>();
         this.adyacencia = new HashMap<>();
 
-        agregarActividad(new Actividad()); // Se agrega la sede (con datos default)
+        Actividad sede = new Actividad();
+        actividades.put(sede.getId(), sede);
+        adyacencia.put(sede, new ArrayList<>());
     }
 
     public void agregarActividad(Actividad actividad){
@@ -24,7 +26,7 @@ public class MapaTraslados {
         adyacencia.put(actividad, new ArrayList<>());
     }
 
-    public void agregarCamino(int idOrigen, int idDestino, int minutos, double costo){
+    public void agregarCamino(int idOrigen, int idDestino, int minutos, int costo){
 
         if (idOrigen == idDestino) { throw new IllegalArgumentException("No se permiten ciclos"); }
         if (minutos <= 0 || costo < 0) { throw new IllegalArgumentException("Los minutos deben ser positivos y el costo no puede ser negativo"); }
@@ -86,15 +88,29 @@ public class MapaTraslados {
         return Collections.unmodifiableList(adyacencia.getOrDefault(actividad, new ArrayList<>()));
     }
 
+    public Camino getCamino(Actividad origen, Actividad destino) {
+
+        if (origen == null || destino == null) { throw new IllegalArgumentException("El origen o el destino no pueden ser nulos"); }
+
+        for (Camino c : getCaminosSalientes(origen)) {
+            if (c.getDestino().equals(destino)) { return c; }
+        }
+
+        return null;
+    }
+
     public Actividad getActividad(int idActividad) {
         return actividades.getOrDefault(idActividad, null);
     }
 
     public List<Actividad> getActividades() {
         List<Actividad> listaActividades = new ArrayList<>(actividades.values());
-        listaActividades.sort(Comparator.comparingInt(Actividad::getId)); // Ordena las actividades ordenadas por ID
+        listaActividades.sort(Comparator.comparingInt(Actividad::getId)); // Ordena las actividades por ID
 
         return listaActividades;
     }
 
+    public Actividad getSede() {
+        return getActividad(0);
+    }
 }

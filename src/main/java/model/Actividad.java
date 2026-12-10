@@ -13,8 +13,9 @@ public class Actividad {
     private final int costo;
     private final int integrantesNecesarios;
     private final FranjaHoraria franjaHoraria;
+    private final boolean obligatoria;
 
-    public Actividad(int id, String institucion, String localidad, String tipoActividad, int duracion, int interes, int costo, int integrantesNecesarios, FranjaHoraria franjaHoraria) {
+    public Actividad(int id, String institucion, String localidad, String tipoActividad, int duracion, int interes, int costo, int integrantesNecesarios, FranjaHoraria franjaHoraria, boolean obligatoria) {
         this.id = id;
         this.institucion = institucion;
         this.localidad = localidad;
@@ -24,6 +25,7 @@ public class Actividad {
         this.costo = costo;
         this.integrantesNecesarios = integrantesNecesarios;
         this.franjaHoraria = franjaHoraria;
+        this.obligatoria = obligatoria;
     }
 
     public Actividad() { // En caso de que se quiera crear la sede
@@ -36,6 +38,7 @@ public class Actividad {
         this.costo = 0;
         this.integrantesNecesarios = 0;
         this.franjaHoraria = null;
+        this.obligatoria = true;
     }
 
     public int getId() {
@@ -72,6 +75,10 @@ public class Actividad {
 
     public FranjaHoraria getFranjaHoraria() {
         return franjaHoraria;
+    }
+
+    public boolean esObligatoria() {
+        return obligatoria;
     }
 
     public boolean esSede() {

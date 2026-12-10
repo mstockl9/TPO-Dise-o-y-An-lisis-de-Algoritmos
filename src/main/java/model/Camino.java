@@ -5,9 +5,9 @@ public class Camino {
     private final Actividad origen;
     private final Actividad destino;
     private final int minutos;
-    private final double costo;
+    private final int costo;
 
-    public Camino(Actividad origen, Actividad destino, int minutos, double costo) {
+    public Camino(Actividad origen, Actividad destino, int minutos, int costo) {
 
         if (minutos < 0 || costo < 0){ throw new IllegalArgumentException("El costo y el tiempo no deben ser negativos");}
 
@@ -29,7 +29,7 @@ public class Camino {
         return minutos;
     }
 
-    public double getCosto() {
+    public int getCosto() {
         return costo;
     }
 

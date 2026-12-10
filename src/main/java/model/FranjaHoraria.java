@@ -12,4 +12,12 @@ public class FranjaHoraria {
         this.horaFin = horaFin;
     }
 
+    public LocalDateTime getHoraInicio() {
+        return horaInicio;
+    }
+
+    public LocalDateTime getHoraFin() {
+        return horaFin;
+    }
+
 }
