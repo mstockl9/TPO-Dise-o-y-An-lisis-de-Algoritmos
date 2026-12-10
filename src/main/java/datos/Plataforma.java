@@ -1,6 +1,8 @@
 package datos;
 
+import algoritmos.PlanificacionGira;
 import model.*;
+import service.PlanificacionService;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -17,11 +19,13 @@ import java.util.*;
 public class Plataforma {
 
     private RedSocial red = new RedSocial();
+    private MapaTraslados traslados = new MapaTraslados();
     private final List<Publicacion> publicaciones = new ArrayList<>();
     private final List<Iniciativa> iniciativas = new ArrayList<>();
     private final List<Moderador> moderadores = new ArrayList<>();
     private final List<Comunidad> comunidades = new ArrayList<>();
     private final Map<Integer, Map<Integer, Integer>> costos = new HashMap<>();
+    private final Map<Integer, Integrante> integrantes = new HashMap<>();
 
     /**
      * Sube cada vez que cambia la red (usuarios o vínculos). Sirve para saber si un resultado
@@ -163,6 +167,8 @@ public class Plataforma {
         moderadores.clear();
         comunidades.clear();
         costos.clear();
+        traslados = new MapaTraslados();
+        integrantes.clear();
     }
 
     public synchronized Moderador agregarModerador(String nombreModerador, int limiteComunidades) {
@@ -236,4 +242,98 @@ public class Plataforma {
 
         return copiaCostos;
     }
+
+    public synchronized Actividad agregarActividad(String institucion, String localidad, String tipoActividad, int duracion, int interes, int costo, int integrantesNecesarios, FranjaHoraria franjaHoraria, boolean obligatoria) {
+
+        if (duracion <= 0 || interes <= 0 || costo <= 0) {
+            throw new IllegalArgumentException("La duración, el interés o el costo de la actividad no puede ser menor o igual a cero.");
+        }
+        if (integrantesNecesarios <= 0) {
+            throw new IllegalArgumentException("La actividad debe requerir al menos un integrante.");
+        }
+
+        int id = 1;
+        for (Actividad a : traslados.getActividades()) {
+            id = Math.max(id, a.getId() + 1);
+        }
+
+        Actividad actividad = new Actividad(id, institucion, localidad, normalizarTipo(tipoActividad), duracion, interes, costo, integrantesNecesarios, franjaHoraria, obligatoria);
+        traslados.agregarActividad(actividad);
+
+        return actividad;
+    }
+
+    public synchronized void eliminarActividad(int idActividad) {
+        if (idActividad == Actividad.ID_SEDE) { throw new IllegalArgumentException("No se puede eliminar la sede."); }
+
+        traslados.eliminarActividad(idActividad);
+    }
+
+    public synchronized List<Actividad> getActividades() { return traslados.getActividades(); }
+
+    public synchronized List<Camino> getCaminos() {
+        List<Camino> caminos = new ArrayList<>();
+        for (Actividad origen : traslados.getActividades()) {
+            caminos.addAll(traslados.getCaminosSalientes(origen));
+        }
+        return caminos;
+    }
+
+    public synchronized Camino agregarCamino(int idOrigen, int idDestino, int minutos, int costo) {
+        traslados.agregarCamino(idOrigen, idDestino, minutos, costo);
+
+        return traslados.getCamino(traslados.getActividad(idOrigen), traslados.getActividad(idDestino));
+    }
+
+    public synchronized void eliminarCamino(int idOrigen, int idDestino) {
+        traslados.eliminarCamino(idOrigen, idDestino);
+    }
+
+    public synchronized Integrante agregarIntegrante(String nombre) {
+        int id = 1;
+        for (Integrante i : integrantes.values()) {
+            id = Math.max(id, i.getId() + 1);
+        }
+
+        Integrante integrante = new Integrante(id, nombre, new ArrayList<>());
+        integrantes.put(id, integrante);
+
+        return integrante;
+    }
+
+    public synchronized void eliminarIntegrante(int idIntegrante) {
+        if (!integrantes.containsKey(idIntegrante)) { throw new IllegalArgumentException("No existe ese integrante."); }
+        integrantes.remove(idIntegrante);
+    }
+
+    public synchronized String agregarPerfil(int idIntegrante, String tipoActividad) {
+        if (!integrantes.containsKey(idIntegrante)) { throw new IllegalArgumentException("No existe ese integrante."); }
+
+        String perfil = normalizarTipo(tipoActividad);
+        Integrante integrante = integrantes.get(idIntegrante);
+        if (integrante.getPerfiles().contains(perfil)) { throw new IllegalArgumentException("Ese integrante ya cuenta con ese perfil."); }
+
+        integrante.agregarPerfil(perfil);
+
+        return perfil;
+    }
+
+    public synchronized void eliminarPerfil(int idIntegrante, String tipoActividad) {
+        if (!integrantes.containsKey(idIntegrante)) { throw new IllegalArgumentException("No existe ese integrante."); }
+
+        String perfil = normalizarTipo(tipoActividad);
+        Integrante integrante = integrantes.get(idIntegrante);
+        if (!integrante.getPerfiles().contains(perfil)) { throw new IllegalArgumentException("Ese integrante no cuenta con ese perfil."); }
+
+        integrante.eliminarPerfil(perfil);
+    }
+
+    private static String normalizarTipo(String tipo) {
+        if (tipo == null || tipo.isBlank()) { throw new IllegalArgumentException("El tipo de actividad no puede estar vacío."); }
+        return tipo.strip().toLowerCase();
+    }
+
+    public synchronized MapaTraslados getTraslados() { return traslados; }
+
+    public synchronized List<Integrante> getIntegrantes() { return integrantes.values().stream().toList(); }
 }

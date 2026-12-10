@@ -25,4 +25,8 @@ public class Integrante {
     public ArrayList<String> getPerfiles() {
         return perfiles;
     }
+
+    public void agregarPerfil(String perfil) { perfiles.add(perfil); }
+
+    public void eliminarPerfil(String perfil) { perfiles.remove(perfil); }
 }

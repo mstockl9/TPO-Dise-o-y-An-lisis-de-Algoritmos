@@ -2,7 +2,7 @@ package model;
 
 public class Actividad {
 
-    static final int ID_SEDE = 0;
+    public static final int ID_SEDE = 0;
 
     private final int id;
     private final String institucion;
