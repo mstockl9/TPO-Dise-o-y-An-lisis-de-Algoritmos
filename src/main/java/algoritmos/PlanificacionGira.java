@@ -274,9 +274,10 @@ public class PlanificacionGira {
 
     private Estado solucionGreedy() {
         Estado actual = new Estado(sede);
+        Estado elegido = actual;
         if (!obligatoriasAlcanzables(actual)) { return null; }
 
-        while (true) {
+        while (elegido != null) {
             boolean hayObligatoriasPendientes = actual.cantObligatoriasVisitadas < obligatorias.size();
 
             Estado mejorObligatoria = null; // Hijo que es una obligatoria: el de menor tiempo insumido
@@ -315,9 +316,8 @@ public class PlanificacionGira {
                 }
             }
 
-            Estado elegido = (mejorObligatoria != null) ? mejorObligatoria : mejorOtro;
-            if (elegido == null) { break; }
-            actual = elegido;
+            elegido = (mejorObligatoria != null) ? mejorObligatoria : mejorOtro;
+            if (elegido != null) { actual = elegido; }
         }
 
         return esGiraCompleta(actual) ? actual : null;
